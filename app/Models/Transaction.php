@@ -11,8 +11,9 @@ class Transaction extends Model
         'wallet_id',
 
         'type',
-        
+
         'amount',
+        
         'reference',
         'description'
     ];
