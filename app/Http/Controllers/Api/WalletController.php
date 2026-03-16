@@ -15,12 +15,12 @@ class WalletController extends Controller
      */
     public function index()
     {
-        $Wallets = Wallet :: all();
+        $Wallets = Wallet::where('user_id', Auth::id())->get();
         return response()->json([
-            'status'=> true,
-             'message' => "Liste des wallets récupérée.",
-             "data" =>$Wallets,
-        ],200);
+            'status' => true,
+            'message' => "Liste des wallets récupérée.",
+            "data" => $Wallets,
+        ], 200);
     }
 
     /**
@@ -28,17 +28,17 @@ class WalletController extends Controller
      */
     public function store(StoreWalletRequest $request)
     {
-        $validate =$request->validated();
-        $validate['user_id']=Auth::user()->id;
-        
-        $wallet  = Wallet::create($validate);
+        $validate = $request->validated();
+        $validate['user_id'] = Auth::user()->id;
+
+        $wallet = Wallet::create($validate);
         return response()->json([
-                "status" => true,
-                "message" => "Wallet créé avec succès",
-                'data' => $wallet,
-                
-            ], 201);
-      
+            "status" => true,
+            "message" => "Wallet créé avec succès",
+            'data' => $wallet,
+
+        ], 201);
+
     }
 
     /**
@@ -46,12 +46,33 @@ class WalletController extends Controller
      */
     public function show(string $id)
     {
-        $Wallets = Wallet :: find($id);
+        $user_id = auth::user()->id;
+
+        $wallet = Wallet::where('id', $id)
+            ->where('user_id', $user_id)->first();
+
+        if (!$wallet) {
+
+            $walletExists = Wallet::find($id);
+
+            if (!$walletExists) {
+                return response()->json([
+                    "success" => false,
+                    "message" => "Wallet introuvable."
+                ], 404);
+            }
+
+            return response()->json([
+                "success" => false,
+                "message" => "Vous n'êtes pas autorisé à accéder à ce wallet."
+            ], 403);
+        }
+
         return response()->json([
-            'status'=> true,
-             'message' => " Détail du wallet récupéré.",
-             "data" =>$Wallets,
-        ],200);
+            "success" => true,
+            "message" => "Détail du wallet récupéré.",
+            "data" => $wallet
+        ], 200);
     }
 
     /**

@@ -12,7 +12,7 @@ class StoreTransferRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +23,22 @@ class StoreTransferRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'amount' => 'required|numeric|min:1',
+            'description' => 'nullable|string',
+          
+          
+
+
+        
+
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'amount.required' => 'Le champ amount est obligatoire.',
+            'amount.numeric' => 'Le champ amount doit être un nombre.',
+            'amount.min' => 'Le montant doit être supérieur à 0.',
         ];
     }
 }
